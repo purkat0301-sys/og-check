@@ -1,0 +1,6 @@
+{
+  "shots": [
+    {"output": "docs/report.svg", "command": ["og-check", "examples/site", "--site-url", "https://acme.example"],
+     "expect_exit": 1, "cols": 150, "title": "og-check examples/site --site-url https://acme.example"}
+  ]
+}
