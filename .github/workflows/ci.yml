@@ -23,5 +23,5 @@ jobs:
       - run: python -m pytest -q
       - name: example site fails as documented, its good page passes
         run: |
-          ! og-check examples/site --site-url https://acme.example
+          if og-check examples/site --site-url https://acme.example; then echo 'expected a failure'; exit 1; fi
           og-check examples/site/index.html --site-url https://acme.example
