@@ -16,7 +16,7 @@ SINGLE = ["og:title", "og:type", "og:url", "og:description", "og:site_name", "tw
 
 @dataclass(frozen=True)
 class Issue:
-    level: str  # error | warning
+    level: str  # error | warning | hint (hints never change the exit code)
     code: str
     message: str
     file: str = ""
@@ -31,6 +31,9 @@ class Settings:
     max_bytes: int = 5 * 1024 * 1024
     require: list[str] = field(default_factory=list)
     check_images: bool = True
+    hints: bool = False  # the CLI turns hints on unless --no-hints
+    title_max: int = 60
+    description_max: int = 160
 
 
 def _norm_url(u: str) -> str:
@@ -112,6 +115,24 @@ def check_page(page: Page, file: str, page_file: Path, root: Path, s: Settings) 
     for label, value in (("og:image", img), ("twitter:image", twitter_img)):
         if value:
             out += _check_image(label, value, page, file, page_file, root, s, card)
+    if s.hints:
+        out += length_hints(page, file, s)
+    return out
+
+
+def length_hints(page: Page, file: str, s: Settings) -> list[Issue]:
+    """Search-snippet length hints for <title> and <meta name="description">. Hints only."""
+    out = []
+    title = page.title
+    if not title:
+        out.append(Issue("hint", "title-missing", "no <title>; search results and browser tabs fall back to the URL", file))
+    elif len(title) > s.title_max:
+        out.append(Issue("hint", "title-long", f"<title> is {len(title)} characters; search results often cut titles after about {s.title_max}", file))
+    desc = next((m.content.strip() for m in page.metas if m.attr == "name" and m.key.lower() == "description"), None)
+    if not desc:
+        out.append(Issue("hint", "meta-description-missing", 'no <meta name="description">; search engines pick a snippet from the page text', file))
+    elif len(desc) > s.description_max:
+        out.append(Issue("hint", "meta-description-long", f'<meta name="description"> is {len(desc)} characters; snippets are often cut after about {s.description_max}', file))
     return out
 
 

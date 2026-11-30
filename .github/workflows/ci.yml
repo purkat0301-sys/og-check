@@ -25,3 +25,4 @@ jobs:
         run: |
           if og-check examples/site --site-url https://acme.example; then echo 'expected a failure'; exit 1; fi
           og-check examples/site/index.html --site-url https://acme.example
+          if og-check examples/site --site-url https://acme.example --sitemap sitemap.xml; then echo 'expected a sitemap failure'; exit 1; fi
