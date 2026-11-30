@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "og-check"
-version = "0.1.0"
+version = "0.2.0"
 description = "Check Open Graph and Twitter card tags (and the image files they point to) in built HTML before you deploy. Zero dependencies."
 readme = "README.md"
 license = { file = "LICENSE" }
